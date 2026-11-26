@@ -2,6 +2,7 @@ import { notifications } from "@mantine/notifications";
 import userEvent from "@testing-library/user-event";
 import { Mock, vi, vitest } from "vitest";
 import {
+  useAlassTestMutation,
   useLapseTestMutation,
   useSettingsMutation,
   useSystemSettings,
@@ -18,6 +19,7 @@ vi.mock("@/apis/hooks", async (importOriginal) => {
     useSettingsMutation: vitest.fn(),
     useSystemStatus: vitest.fn(),
     useLapseTestMutation: vitest.fn(),
+    useAlassTestMutation: vitest.fn(),
   };
 });
 
@@ -36,6 +38,8 @@ const mockedUseSystemStatus = useSystemStatus as Mock;
 const mockedUseLapseTestMutation = useLapseTestMutation as Mock;
 const mockedNotificationsShow = notifications.show as Mock;
 const mockTestLapse = vitest.fn();
+const mockedUseAlassTestMutation = useAlassTestMutation as Mock;
+const mockTestAlass = vitest.fn();
 
 const baseSettings = {
   general: {
@@ -74,6 +78,10 @@ const setupMocks = () => {
   });
   mockedUseLapseTestMutation.mockReturnValue({
     mutateAsync: mockTestLapse,
+    isPending: false,
+  });
+  mockedUseAlassTestMutation.mockReturnValue({
+    mutateAsync: mockTestAlass,
     isPending: false,
   });
 };
@@ -210,6 +218,58 @@ describe("SettingsSubtitleProcessingView", () => {
           title: "Connection failed",
           message: "LAPSE executable not found",
         }),
+      );
+    });
+  });
+
+  describe("with alass as the engine", () => {
+    const renderAlass = async () => {
+      setupMocks();
+      mockedUseSystemSettings.mockReturnValue({
+        data: {
+          ...baseSettings,
+          subsync: {
+            ...baseSettings.subsync,
+            engine: "alass",
+            alass_path: "/usr/bin/alass-cli",
+          },
+        },
+        isLoading: false,
+        isRefetching: false,
+      });
+      customRender(<SettingsSubtitleProcessingView />);
+
+      await userEvent.click(
+        screen.getByTestId("section-toggle-Audio Synchronization"),
+      );
+    };
+
+    it("keeps the ffsubsync options, used for audio references", async () => {
+      await renderAlass();
+
+      expect(
+        screen.getByRole("textbox", { name: "alass Executable Path" }),
+      ).toHaveValue("/usr/bin/alass-cli");
+      expect(screen.getByText("Max Offset Seconds")).toBeVisible();
+      expect(
+        screen.getByRole("textbox", { name: "LAPSE URL", hidden: true }),
+      ).not.toBeVisible();
+    });
+
+    it("tests alass with the current path", async () => {
+      mockTestAlass.mockResolvedValueOnce({
+        success: true,
+        message: "Found alass-cli 2.0.0",
+      });
+      await renderAlass();
+
+      await userEvent.click(screen.getByRole("button", { name: "Test alass" }));
+
+      expect(mockTestAlass).toHaveBeenCalledWith({
+        path: "/usr/bin/alass-cli",
+      });
+      expect(mockedNotificationsShow).toHaveBeenCalledWith(
+        expect.objectContaining({ message: "Found alass-cli 2.0.0" }),
       );
     });
   });

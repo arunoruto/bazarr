@@ -175,6 +175,13 @@ class SystemApi extends BaseApi {
     return response.data.data;
   }
 
+  async testAlass(path: string) {
+    const response = await this.post<
+      DataWrapper<{ success: boolean; message: string }>
+    >("/alass/test", { path });
+    return response.data.data;
+  }
+
   async search(query: string) {
     const response = await this.get<ItemSearchResult[]>("/searches", { query });
     return response;

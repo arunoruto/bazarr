@@ -9,7 +9,11 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { range } from "lodash";
-import { useLapseTestMutation, useSystemStatus } from "@/apis/hooks";
+import {
+  useAlassTestMutation,
+  useLapseTestMutation,
+  useSystemStatus,
+} from "@/apis/hooks";
 import {
   Check,
   CollapseBox,
@@ -165,6 +169,34 @@ const LapseTestButton: FunctionComponent = () => {
   return (
     <Button onClick={test} loading={testLapse.isPending}>
       Test Connection
+    </Button>
+  );
+};
+
+const AlassTestButton: FunctionComponent = () => {
+  const testAlass = useAlassTestMutation();
+  const path = useSettingValue<string>("settings-subsync-alass_path");
+
+  const test = async () => {
+    try {
+      const result = await testAlass.mutateAsync({ path: path ?? "" });
+      notifications.show({
+        title: result.success ? "alass found" : "alass not found",
+        message: result.message,
+        color: result.success ? "success" : "danger",
+      });
+    } catch {
+      notifications.show({
+        title: "Test failed",
+        message: "Could not test alass",
+        color: "danger",
+      });
+    }
+  };
+
+  return (
+    <Button onClick={test} loading={testAlass.isPending}>
+      Test alass
     </Button>
   );
 };
@@ -396,6 +428,39 @@ const SettingsSubtitleProcessingView: FunctionComponent = () => {
               rel="noopener noreferrer"
             >
               Installing LAPSE for Bazarr
+            </Anchor>
+          </Message>
+        </CollapseBox>
+        <CollapseBox
+          indent
+          settingKey="settings-subsync-engine"
+          on={(v) => v === "alass"}
+        >
+          <Text
+            label="alass Executable Path"
+            placeholder="alass-cli"
+            settingKey="settings-subsync-alass_path"
+          ></Text>
+          <Message>
+            Full path to the alass executable. Leave empty to look for alass-cli
+            or alass in PATH. If it can't be found, ffsubsync is used instead.
+          </Message>
+          <AlassTestButton />
+          <Message>
+            alass aligns against a subtitles track: the one you choose, or else
+            the best embedded text track of the video. It also fixes subtitles
+            that are off by a different amount in different parts of the video
+            (another release, cuts, ads). Results where less than 40% of the
+            lines line up with the reference are rejected and the original
+            subtitles are left untouched. Audio references, and videos without a
+            text subtitles track, are synced with ffsubsync and its options
+            below.{" "}
+            <Anchor
+              href="https://github.com/kaegi/alass"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              alass
             </Anchor>
           </Message>
         </CollapseBox>

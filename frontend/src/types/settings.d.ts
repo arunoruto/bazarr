@@ -134,6 +134,7 @@ declare namespace Settings {
     engine: string;
     lapse_path: string;
     lapse_url: string;
+    alass_path: string;
     use_subsync_threshold: boolean;
     subsync_threshold: number;
     use_subsync_movie_threshold: boolean;

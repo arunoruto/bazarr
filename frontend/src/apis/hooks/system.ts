@@ -381,6 +381,11 @@ export const useLapseTestMutation = () =>
       api.system.testLapse(data.url, data.path),
   });
 
+export const useAlassTestMutation = () =>
+  useMutation({
+    mutationFn: (data: { path: string }) => api.system.testAlass(data.path),
+  });
+
 export const useOpenAICompatibleTranslatorTestMutation = () =>
   useMutation({
     mutationFn: (data: {

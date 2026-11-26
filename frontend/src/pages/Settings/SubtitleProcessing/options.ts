@@ -105,6 +105,10 @@ export const syncEngineOptions: SelectorOption<string>[] = [
     label: "LAPSE",
     value: "lapse",
   },
+  {
+    label: "alass",
+    value: "alass",
+  },
 ];
 
 export const forceAudioOption: SelectorOption<string>[] = [

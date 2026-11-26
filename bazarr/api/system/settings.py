@@ -295,3 +295,18 @@ class SystemLapseTest(Resource):
             return {'data': {'success': False, 'message': str(error)}}
 
         return {'data': {'success': True, 'message': f'Connected to LAPSE {version}'}}
+
+
+@api_ns_system_settings.route('system/alass/test')
+class SystemAlassTest(Resource):
+    @authenticate
+    def post(self):
+        """Test alass using the submitted, unsaved executable path."""
+        from subtitles.tools.alass import check_alass
+
+        try:
+            version = check_alass(path=(request.form.get('path') or '').strip())
+        except RuntimeError as error:
+            return {'data': {'success': False, 'message': str(error)}}
+
+        return {'data': {'success': True, 'message': f'Found {version}'}}

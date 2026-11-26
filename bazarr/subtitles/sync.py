@@ -160,6 +160,11 @@ def _create_subsyncer():
 
         return LapseSyncer()
 
+    if settings.subsync.engine == 'alass':
+        from subtitles.tools.alass import AlassSyncer
+
+        return AlassSyncer()
+
     from subtitles.tools.subsyncer import SubSyncer
 
     return SubSyncer()
